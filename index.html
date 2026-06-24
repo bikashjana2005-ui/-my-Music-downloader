@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Music Downloader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg-base); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.6s ease-out, visibility 0.6s; overflow: hidden;">
+        <!-- Animated Background for Splash -->
+        <div style="position: absolute; width: 150vw; height: 150vw; background: radial-gradient(circle, var(--primary) 0%, transparent 70%); opacity: 0.15; animation: pulse-bg 4s ease-in-out infinite alternate;"></div>
+        
+        <img src="logo.png" alt="Logo" style="width: 180px; height: 180px; border-radius: 40px; box-shadow: 0 20px 50px rgba(99, 102, 241, 0.5); animation: float 3s ease-in-out infinite; z-index: 2;">
+        
+        <h1 style="margin-top: 2.5rem; font-size: 2.8rem; text-align: center; background: linear-gradient(135deg, #a78bfa 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; letter-spacing: 2px; z-index: 2; line-height: 1.2;">Music<br>Downloader</h1>
+        
+        <div style="margin-top: 3rem; width: 80px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; z-index: 2;">
+            <div style="width: 100%; height: 100%; background: linear-gradient(90deg, transparent, var(--primary), transparent); animation: loading 1.5s infinite ease-in-out;"></div>
+        </div>
+        
+        <style>
+            @keyframes float {
+                0% { transform: translateY(0px) scale(1); }
+                50% { transform: translateY(-20px) scale(1.05); }
+                100% { transform: translateY(0px) scale(1); }
+            }
+            @keyframes loading {
+                0% { transform: translateX(-100%); }
+                50% { transform: translateX(0%); }
+                100% { transform: translateX(100%); }
+            }
+            @keyframes pulse-bg {
+                0% { transform: scale(0.8); opacity: 0.1; }
+                100% { transform: scale(1.2); opacity: 0.2; }
+            }
+        </style>
+    </div>
+    <!-- Liquid Background Elements -->
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <!-- Desktop Sidebar -->
+    <div id="app">
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Home Section -->
+            <section id="home" class="page active">
+                <header class="glass-header">
+                    <h1>Discover</h1>
+                </header>
+                <div class="content-padding">
+                    <div class="hero-card glass-panel">
+                        <div class="hero-content">
+                            <h2>Your Music, Anywhere.</h2>
+                            <p>Search and download high-quality audio directly to your device.</p>
+                            <button class="btn-primary" onclick="app.switchTab('search')">Start Searching <i data-lucide="arrow-right"></i></button>
+                        </div>
+                    </div>
+                    
+                    <h3 class="section-title mt-4">Trending Indian Hits</h3>
+                    <div id="home-recommendations" class="results-list">
+                        <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                            <div class="spinner" style="margin: 0 auto 10px auto;"></div>
+                            <p>Loading recommendations...</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="section-title mt-4">Recent Downloads</h3>
+                    <div id="recent-downloads" class="scroll-list">
+                        <p class="empty-state">No recent downloads. Start exploring!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search Section -->
+            <section id="search" class="page">
+                <header class="glass-header">
+                    <h1>Search</h1>
+                </header>
+                <div class="content-padding">
+                    <div class="search-container" style="position: relative;">
+                          <div class="search-box glass-panel" style="display: flex; align-items: center;">
+                              <select id="platform-select" style="background: transparent; color: var(--text-main); border: none; padding: 0.5rem; cursor: pointer; outline: none; border-right: 1px solid var(--border-color); font-family: 'Outfit';">
+                                  <option style="color: black;" value="youtube">YouTube</option>
+                                  <option style="color: black;" value="jio_hotstar">JioCinema / Hotstar</option>
+                              </select>
+                              <i data-lucide="search" class="search-icon" style="margin-left: 10px;"></i>
+                              <input type="text" id="search-input" placeholder="Search shows, songs, or URLs..." autocomplete="off">
+                              <button id="search-btn" class="btn-icon"><i data-lucide="arrow-right"></i></button>
+                          </div>
+                        <div id="search-suggestions" class="glass-panel hidden" style="position: absolute; top: 100%; left: 0; width: 100%; z-index: 50; margin-top: 0.5rem; padding: 0.5rem; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
+                            <!-- Suggestions will be injected here -->
+                        </div>
+                    </div>
+                    
+                    <div id="search-loader" class="loader hidden">
+                        <div class="spinner"></div>
+                        <p>Searching...</p>
+                    </div>
+
+                    <div id="search-results" class="results-list mt-4">
+                        <!-- Search results will appear here -->
+                    </div>
+
+                    <div id="search-recommendations-section" class="recommendations-section mt-5 hidden">
+                        <h3 class="section-title">You Might Also Like</h3>
+                        <div id="search-recommendations" class="results-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Download Section -->
+            <section id="download" class="page">
+                <header class="glass-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h1 style="margin: 0;">Library</h1>
+                    <button class="btn-primary" id="import-audio-btn" style="padding: 6px 12px; font-size: 0.85rem; display: flex; align-items: center; gap: 5px;">
+                        <i data-lucide="folder-plus" style="width: 16px; height: 16px;"></i> Import
+                    </button>
+                    <input type="file" id="import-audio-input" accept="audio/*,video/mp4" multiple style="display: none;">
+                </header>
+                <div class="content-padding">
+                    <div id="active-downloads">
+                        <h3 class="section-title">Active</h3>
+                        <div id="active-downloads-list">
+                            <p class="empty-state">No active downloads</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h3 class="section-title">Completed</h3>
+                        <div id="completed-downloads-list" class="results-list">
+                            <!-- Completed downloads -->
+                            <p class="empty-state">No completed downloads</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="page">
+                <header class="glass-header">
+                    <h1>Settings</h1>
+                </header>
+                <div class="content-padding">
+                    <div class="settings-group glass-panel">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>Audio Quality</h4>
+                                <p>Preferred download quality</p>
+                            </div>
+                            <select id="quality-select" class="glass-select">
+                                <option value="highestaudio">Highest (Default)</option>
+                                <option value="128k">128 kbps</option>
+                            </select>
+                        </div>
+                        <div class="setting-item mt-4">
+                            <div class="setting-info">
+                                <h4>Theme</h4>
+                                <p>Application appearance</p>
+                            </div>
+                            <select id="theme-select" class="glass-select">
+                                <option value="dark">Dark Mode (Default)</option>
+                                <option value="light">Light Mode</option>
+                            </select>
+                        </div>
+                        <div class="setting-item mt-4">
+                            <div class="setting-info">
+                                <h4>Layout Mode</h4>
+                                <p>Force mobile layout on desktop screens</p>
+                            </div>
+                            <select id="layout-select" class="glass-select">
+                                <option value="auto">Auto (Default)</option>
+                                <option value="mobile">Mobile Mode</option>
+                            </select>
+                        </div>
+                        <div class="setting-action mt-4">
+                            <button class="btn-primary full-width" id="save-settings-btn">Save Settings</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-group glass-panel mt-4">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h4>About</h4>
+                                <p>Antigravity Music Downloader</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Video Player (Hidden by default) -->
+        <div id="video-player-container" class="video-player glass-panel hidden">
+            <div class="player-header">
+                <div id="player-title" class="player-title">Video Title</div>
+                <div style="display: flex; gap: 8px;">
+                    <button id="player-settings-btn" class="btn-icon-small">
+                        <i data-lucide="settings"></i>
+                    </button>
+                    <button id="player-close" class="btn-icon-small">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Quality Settings Overlay -->
+            <div id="player-settings-menu" class="player-settings-menu hidden">
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 5px;">Video Quality</div>
+                <select id="player-quality-select" class="form-select" style="padding: 5px; font-size: 0.85rem;">
+                    <option value="1080p">1080p (High)</option>
+                    <option value="720p">720p (Medium)</option>
+                    <option value="480p">480p (Low)</option>
+                    <option value="360p">360p (Very Low)</option>
+                    <option value="Audio Only">Audio Only</option>
+                </select>
+            </div>
+
+            <div class="video-wrapper">
+                <div id="youtube-player-wrapper" class="youtube-wrapper hidden-player">
+                    <div id="youtube-player"></div>
+                </div>
+                <video id="main-video" crossorigin="anonymous" controls playsinline></video>
+                <div id="player-status" class="player-status overlay-status">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="bottom-nav glass-panel">
+            <button class="nav-item active" data-target="home">
+                <i data-lucide="home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" data-target="search">
+                <i data-lucide="search"></i>
+                <span>Search</span>
+            </button>
+            <button class="nav-item" data-target="download">
+                <i data-lucide="download"></i>
+                <span>Library</span>
+            </button>
+            <button class="nav-item" data-target="settings">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
